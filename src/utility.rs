@@ -14,6 +14,7 @@ pub fn seeding_db(filepath: &str) -> Result<()> {
         description: "Testing epic".to_string(),
         status: Status::Open,
         stories: vec![2, 3],
+        stories_count: 0
     };
 
     let mut epics = HashMap::new();

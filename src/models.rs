@@ -49,6 +49,12 @@ pub struct Epic {
     pub description: String,
     pub status: Status,
     pub stories: Vec<u32>,
+    #[serde(default = "default_stories_count")]
+    pub stories_count: usize,
+}
+
+fn default_stories_count() -> usize {
+    0
 }
 
 impl Epic {
@@ -57,7 +63,8 @@ impl Epic {
             name,
             description,
             status: Status::Open,
-            stories: vec![]
+            stories: vec![],
+            stories_count: 0
         }
     }
 }

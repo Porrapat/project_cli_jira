@@ -24,7 +24,7 @@ impl Page for HomePage {
     
     fn draw_page(&self) -> Result<()> {
         println!("----------------------------- EPICS -----------------------------");
-        println!("     id     |               name               |      status      ");
+        println!("     id     |               name               |   stories   |     status     ");
 
         let epics = self.db.read_db()?.epics;
 
@@ -32,8 +32,9 @@ impl Page for HomePage {
             let epic = &epics[id];
             let id_col = get_column_string(&id.to_string(), 11);
             let name_col = get_column_string(&epic.name, 32);
-            let status_col = get_column_string(&epic.status.to_string(), 17);
-            println!("{} | {} | {}", id_col, name_col, status_col);
+            let stories_col = get_column_string(&epic.stories_count.to_string(), 11);
+            let status_col = get_column_string(&epic.status.to_string(), 14);
+            println!("{} | {} | {} | {}", id_col, name_col, stories_col, status_col);
         }
 
         println!();
@@ -77,13 +78,14 @@ impl Page for EpicDetail {
         let epic = db_state.epics.get(&self.epic_id).ok_or_else(|| anyhow!("could not find epic!"))?;
 
         println!("------------------------------ EPIC ------------------------------");
-        println!("  id  |     name     |         description         |    status    ");
+        println!("  id  |     name     |         description         |    status    |  stories  ");
 
         let id_col = get_column_string(&self.epic_id.to_string(), 5);
         let name_col = get_column_string(&epic.name, 12);
         let desc_col = get_column_string(&epic.description, 27);
         let status_col = get_column_string(&epic.status.to_string(), 13);
-        println!("{} | {} | {} | {}", id_col, name_col, desc_col, status_col);
+        let stories_col = get_column_string(&epic.stories_count.to_string(), 10);
+        println!("{} | {} | {} | {} | {}", id_col, name_col, desc_col, status_col, stories_col);
 
         println!();
 

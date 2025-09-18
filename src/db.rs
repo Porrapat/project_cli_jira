@@ -53,7 +53,10 @@ impl JiraDatabase {
         
         parsed.last_item_id = new_story_id;
         parsed.stories.insert(new_story_id, story);
-        parsed.epics.get_mut(&epic_id).ok_or_else(|| anyhow!("could not find epic in database!"))?.stories.push(new_story_id);
+        
+        let epic = parsed.epics.get_mut(&epic_id).ok_or_else(|| anyhow!("could not find epic in database!"))?;
+        epic.stories.push(new_story_id);
+        epic.stories_count += 1;
     
         self.database.write_db(&parsed)?;
         Ok(new_story_id)
@@ -79,6 +82,7 @@ impl JiraDatabase {
     
         let story_index = epic.stories.iter().position(|id| id == &story_id).ok_or_else(|| anyhow!("story id not found in epic stories vector"))?;
         epic.stories.remove(story_index);
+        epic.stories_count = epic.stories_count.saturating_sub(1);
     
         parsed.stories.remove(&story_id);
     
@@ -257,7 +261,7 @@ impl SQLiteDatabase {
             let status_str: String = row.get("status");
             let status = Self::string_to_status(&status_str)?;
             
-            epics.insert(id as u32, Epic { name, description, status, stories: Vec::new() });
+            epics.insert(id as u32, Epic { name, description, status, stories: Vec::new(), stories_count: 0 });
         }
 
         // Get all stories and associate them with epics
@@ -635,7 +639,7 @@ mod tests {
                 .expect("failed to convert tmpfile path to str").to_string() };
 
             let story = Story { name: "epic 1".to_owned(), description: "epic 1".to_owned(), status: Status::Open };
-            let epic = Epic { name: "epic 1".to_owned(), description: "epic 1".to_owned(), status: Status::Open, stories: vec![2] };
+            let epic = Epic { name: "epic 1".to_owned(), description: "epic 1".to_owned(), status: Status::Open, stories: vec![2], stories_count: 1 };
 
             let mut stories = HashMap::new();
             stories.insert(2, story);
